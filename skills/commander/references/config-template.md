@@ -1,7 +1,7 @@
-# .crewsade/config.md template
+# .commander/config.md template
 
 ```markdown
-# Crewsade config
+# Commander config
 
 ## Stack
 <languages, frameworks, package manager, runtime versions>
@@ -27,7 +27,7 @@ Applies to every sub-task.
 
 ## Commit policy
 per-subtask | none
-<per-subtask: the foreman commits after each PASS, staging explicit paths.>
+<per-subtask: the commander commits after each PASS, staging explicit paths.>
 
 ## Conventions
 <commit message format, branch naming, anything from CLAUDE.md / CONTRIBUTING the crew must follow>

@@ -1,52 +1,17 @@
 # Skills
 
-Plugin และ skill ส่วนตัวสำหรับ Claude Code repo นี้เป็น plugin marketplace ด้วย
-(`aaapwn-skills`)
-
-## Plugins
-
-| Plugin | ใช้เมื่อ |
-| --- | --- |
-| [`crewsade`](plugins/claude/crewsade) | ทำงานเป็นทีม — `/crewsade:foreman` เปลี่ยน session หลักเป็นหัวหน้างาน แจกงานอ่าน เขียน และตรวจให้ agent 4 ตัว (แนะนำให้ติดตั้ง `karpathy-guidelines` และ `scrutinize` ด้วย ถ้าไม่มี agent จะใช้กฎสำรองในตัว) |
-
-รายละเอียดการใช้งานอยู่ที่ [plugins/README.md](plugins/README.md)
-
-ติดตั้งจาก GitHub:
-
-```bash
-claude plugin marketplace add aaapwn/skills
-```
-
-```bash
-claude plugin install crewsade@aaapwn-skills
-```
-
-ระหว่างพัฒนา ให้โหลดจาก disk ตรงๆ แทน (แก้ไฟล์แล้วใช้ `/reload-plugins` ได้เลย):
-
-```bash
-claude --plugin-dir ./plugins/claude/crewsade
-```
-
-เช็คทุกครั้งหลังแก้:
-
-```bash
-claude plugin validate . && claude plugin validate ./plugins/claude/crewsade
-```
-
----
-
-## Skills
-
-Skill เดี่ยวที่ไม่ได้อยู่ใน plugin อยู่ที่ `skills/<name>/SKILL.md`
+Skill ส่วนตัวสำหรับ Claude Code ทุกตัวอยู่ที่ `skills/<name>/SKILL.md`
 
 | Skill | ใช้เมื่อ |
 | --- | --- |
+| [`commander`](skills/commander/SKILL.md) | งานยาวที่ต้องถูก: session หลักเป็นตัวคุมงานที่วางแผน ตัดสินใจ และจดทุกอย่าง มี worker (Sonnet) ทำงานและ auditor ตรวจ ค้างอยู่ตลอด mission |
+| [`librarian`](skills/librarian/SKILL.md) | ดูแล LLM Wiki กลาง: ingest เว็บและไฟล์ จดบทเรียน ตอบคำถามจากสิ่งที่เก็บไว้ และเขียน features map ให้ Claude in Chrome อ่านแล้วใช้ระบบเป็น |
 | [`gojira`](skills/gojira/SKILL.md) | เขียน Jira task ที่มีเป้าหมาย ขอบเขต และเกณฑ์ตรวจรับ ให้ dev หยิบไปทำได้และคนตรวจเช็คได้ทีละข้อ |
 | [`bulletin`](skills/bulletin/SKILL.md) | สรุปงานที่ทำเสร็จแล้วสั้นๆ สำหรับ PR/MR description, รายงาน PM หรือ comment ใน Jira |
 | [`saykenya`](skills/saykenya/SKILL.md) | พูดบอกด้วยเสียงภาษาไทย (`say -v Kanya` บน Mac) ทุกครั้งที่ทำงานเสร็จ ไม่ต้องคอยเฝ้าหน้าจอ |
 
-สองตัวนี้ใช้คู่กันได้ตั้งแต่ต้นจนจบ task: `gojira` ตอนเปิดงาน → ทำงาน (เองหรือผ่าน
-`crewsade`) → `bulletin` ตอนส่งงาน
+ใช้คู่กันได้ตั้งแต่ต้นจนจบ task: `gojira` ตอนเปิดงาน → ทำงาน (เองหรือผ่าน `commander`) →
+`bulletin` ตอนส่งงาน
 
 ติดตั้งด้วย [vercel-labs/skills](https://github.com/vercel-labs/skills) (ต้องมี Node ≥20)
 เครื่องมือจะให้เลือกว่าจะติดตั้ง skill ไหน:
@@ -54,6 +19,137 @@ Skill เดี่ยวที่ไม่ได้อยู่ใน plugin อ
 ```bash
 npx skills@latest add aaapwn/skills
 ```
+
+> `commander` กับ `librarian` มาแทน plugin `crewsade` ถ้าเคยติดตั้ง plugin ไว้ ให้ถอนออกด้วย
+> `claude plugin uninstall crewsade@aaapwn-skills` และเปลี่ยนชื่อโฟลเดอร์ `.crewsade/` ใน
+> โปรเจกต์เป็น `.commander/`
+
+### `commander` — คุมงานเป็นทีม
+
+เปลี่ยน session หลักให้เป็น **commander** ที่คุยกับผู้ใช้ วางแผน ให้คำแนะนำ ตัดสินใจ และจดทุกอย่าง
+ที่เกิดขึ้น **commander ไม่ลงมือทำงานเอง** ไม่ว่างานจะเล็กแค่ไหน (ยกเว้นการจดบันทึกและ memory ซึ่งเป็นหน้าที่ของมันเอง) สถานะปกติของมันคือ standby:
+ทีมทำงานอยู่เบื้องหลัง ส่วน commander ว่างไว้คุยกับผู้ใช้ ถ้าต้องอ่านโค้ดเพื่อตอบคำถามตอนที่ worker
+ไม่ว่าง มันจะเปิด agent อ่านอย่างเดียวหนึ่งตัวสำหรับคำถามนั้น
+
+งานจริงแจกให้ทีมสองตัวที่ **เปิดครั้งเดียวแล้วค้างอยู่ตลอด mission** และคุยต่อด้วย `SendMessage`
+ทั้งสองตัวจึงยังจำสิ่งที่อ่านและทำไปแล้ว เวลางานตีกลับไม่ต้องเริ่มอ่านใหม่
+
+งานหนึ่งชุดที่สั่ง ตั้งแต่รับงานจนส่งมอบ เรียกว่า **mission** หนึ่ง mission ใช้หนึ่ง session
+
+| คำสั่ง | ทำอะไร |
+| --- | --- |
+| `/commander init` | ให้ worker สำรวจโปรเจกต์ แล้วร่าง `.commander/config.md` ให้อนุมัติครั้งเดียว |
+| `/commander <งาน>` | เริ่ม mission ใหม่ ถ้ายังไม่เคย init จะ init ให้ก่อน |
+| `/commander status` | ดู sub-task สถานะ และจำนวนรอบที่ตรวจไม่ผ่าน |
+| `/commander resume` | ทำ mission ต่อหลัง session หลุด |
+| `/commander audit` | ให้ auditor ตรวจงานที่มีอยู่โดยไม่เริ่ม mission |
+| `/commander ship` | push และเปิด PR/MR หลังเช็ค remote กับ CI config ทำเมื่อสั่งเท่านั้น |
+| `/commander abort` | หยุด mission และสรุปว่าทำอะไรไปแล้ว ไม่ revert โค้ด |
+
+**ทีม**
+
+| บทบาท | หน้าที่ | Model | เขียนไฟล์ |
+| --- | --- | --- | --- |
+| worker | สำรวจโค้ด บันทึก baseline ทำทุก sub-task และแก้ตามผลตรวจ | sonnet | ไฟล์โปรเจกต์ และ `context/`, `reports/` ของ mission |
+| auditor | รีวิวแผน ตรวจแต่ละ sub-task กับ DoD และ AC ตรวจซ้ำหลังแก้ และตรวจรวมตอนจบ | ตาม session | เฉพาะ `reports/` ของ mission |
+
+ทั้งสองตัวเป็น agent ธรรมดา ข้อความแรกสั่งให้อ่านไฟล์บทบาทจาก `references/` ของ skill
+(`worker.md`, `auditor.md` และ `proof.md` ซึ่งเป็นมาตรฐานที่ทั้งคู่ใช้)
+
+**Flow ของ mission**
+
+1. **รับงาน**: สรุปงาน สร้างโฟลเดอร์ mission พร้อม `plan.md` และ `notes.md`
+2. **ทบทวนและสำรวจ**: commander เปิด memory ของโปรเจกต์เฉพาะหน้าที่เกี่ยว
+   ส่วน worker สำรวจโค้ดและบันทึก baseline (รัน DoD ก่อนแก้ เพื่อแยกเทสที่พังอยู่เดิม)
+3. **วางแผน**: เขียน `Done when:` ก่อน แล้วแตก sub-task ให้น้อยและครบในตัว ทุก AC ระบุวิธีตรวจ
+   (`auto`, `inspect`, `visual`, `human`)
+4. **รีวิวแผน**: auditor ถามว่ามีทางที่เล็กกว่าไหม และแผนสมมติอะไรที่โค้ดไม่ได้ทำ
+5. **อนุมัติ**: ผู้ใช้ดูแผนครั้งเดียว หลังจากนี้ทำจนส่งมอบโดยไม่หยุดถามระหว่าง sub-task
+6. **ทำและตรวจ**: worker ทำ → auditor ตรวจ ถ้าไม่ผ่าน ข้อ `FIX` กลับไปที่ worker ตัวเดิม
+   แล้ว auditor ตัวเดิมตรวจซ้ำ (รัน DoD ครบทุกคำสั่งทุกรอบ) ไม่ผ่านสองรอบและไม่มีทางออก
+   จึงหยุดถามผู้ใช้
+7. **ตรวจรวม**: auditor ตรวจ `Done when` ของ mission กับระบบที่รันจริง รอบเดียว
+8. **ส่งมอบ**: ผลตรวจรับ decision log และรายการที่ผู้ใช้ต้องตรวจเอง
+9. **เก็บบทเรียน**: ดูหัวข้อ memory ด้านล่าง
+
+commander หยุดรอผู้ใช้เฉพาะห้ากรณี: อนุมัติแผน, การตัดสินใจที่เป็นของผู้ใช้จริงๆ, audit ติด,
+ก่อนทำสิ่งที่ออกนอกเครื่องหรือย้อนไม่ได้ (push, เปิด PR, แก้ ticket), และขาดสิทธิ์เข้าถึง
+
+**Memory สองชั้น**
+
+| ชั้น | อยู่ที่ | เก็บอะไร | อายุ |
+| --- | --- | --- | --- |
+| mission | `.commander/missions/<slug>/` | สถานะของงาน: แผน การตัดสินใจ notes และ report | จบพร้อมงาน |
+| โปรเจกต์ | `.commander/memory/` | ความรู้และสิ่งที่ผิดพลาดจากทุก mission | เท่าโปรเจกต์ |
+
+memory เก็บแค่สองอย่างคือ **ความรู้** (สิ่งที่จริงและอ่านจากโค้ดไม่ได้) กับ **สิ่งที่ผิดพลาด**
+(เขียนเป็นกฎที่กันไม่ให้เกิดซ้ำ) การจดเป็นหน้าที่ของ commander เอง ตอนจบ mission มันไล่ดูทุกครั้ง
+ที่ audit ไม่ผ่าน ทุกปัญหาใน notes และทุกครั้งที่ผู้ใช้แก้ทิศทาง ข้อที่ไม่ใช่ทั้งความรู้และความผิดพลาด
+จะถูกทิ้ง mission ที่ไม่มีอะไรผิดและไม่ได้เรียนรู้อะไรใหม่จะไม่จดอะไรเลย
+
+commander **ไม่แตะ LLM Wiki เอง** แต่ละหน้าใน memory มีป้าย `scope: project` หรือ
+`scope: general` และตอนส่งมอบจะบอกว่าหน้าไหนใช้ได้ทุกโปรเจกต์ ถ้าอยากเก็บเข้า wiki ให้เรียกเอง:
+`/librarian record <path ของหน้า>`
+
+**ความจำหลัง compact** ไม่มี hook ช่วย commander จดทุกอย่างที่ขั้นถัดไปต้องใช้ลงไฟล์ทันที
+(คำสั่งถาวรลง `standing.md`, สถานะและ agent ID ของทีมลง `plan.md`, เหตุการณ์ทั้งหมดลง
+`notes.md`) และหลัง compact จะอ่านไฟล์เหล่านั้นใหม่ก่อนทำอย่างอื่น ทีมไม่เสียอะไรตอน commander
+ถูก compact เพราะแต่ละตัวมี context ของตัวเอง
+
+**ข้อจำกัดที่ควรรู้**
+
+- **ยังไม่เคยรัน mission จริง** หลังรื้อจาก `crewsade` ยังไม่ได้วัดว่าเร็วขึ้นเท่าไร
+- **compact ที่ 400K ต้องตั้งเอง** skill ตั้งให้ไม่ได้ ใส่ `"autoCompactWindow": 400000` ใน
+  `~/.claude/settings.json` หรือรัน `/autocompact 400k` ต้องใช้ Claude Code รุ่นที่รองรับ
+  (v2.1.296 ขึ้นไปตามเอกสาร) และยังไม่ได้ทดสอบว่าค่านี้มีผลกับ agent ย่อยด้วยหรือไม่
+- **auditor ถูกห้ามแก้ไฟล์ด้วยคำสั่งเท่านั้น** ไม่ได้ถูกปิด tool commander จึงเช็ค
+  `git status` หลังทุกรอบตรวจ
+- **ทีมอยู่ได้แค่ใน session เดียว** เปิด session ใหม่แล้ว `resume` จะได้ agent ตัวใหม่ที่อ่านจาก
+  `context/` และ `reports/`
+- **agent ที่รัน background อาจใช้ MCP (Jira, Confluence) ไม่ได้** commander จะอ่านเองแล้ว
+  เก็บลง `context/`
+- แนะนำให้ติดตั้ง skill `karpathy-guidelines` และ `scrutinize` ด้วย ถ้าไม่มี worker กับ auditor
+  จะใช้กฎแกนที่เขียนสำรองไว้ในไฟล์บทบาท
+
+### `librarian` — LLM Wiki
+
+ตามแนวคิด [LLM Wiki ของ Karpathy](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f):
+แทนที่จะค้นเอกสารดิบใหม่ทุกครั้ง ให้ LLM อ่านแหล่งข้อมูลครั้งเดียว แล้วเขียน เชื่อม และดูแล
+หน้า Markdown เอง ความรู้จึงสะสมขึ้นเรื่อยๆ
+
+wiki อยู่ที่ `~/llm-wiki` (เปลี่ยนได้ด้วย `$LIBRARIAN_WIKI`) เป็น git repo ของตัวเอง
+และใช้ร่วมกันทุกโปรเจกต์ ถ้ามีเนื้อหาที่ไม่ควรปนกัน เช่น งานกับส่วนตัว ให้แยก wiki ด้วยตัวแปรนี้
+
+| คำสั่ง | ทำอะไร |
+| --- | --- |
+| `/librarian init` | สร้าง wiki เป็น git repo |
+| `/librarian ingest <url หรือ path>` | อ่านแหล่งข้อมูลหนึ่งชิ้น เก็บต้นฉบับ แล้วเขียนและเชื่อมหน้า wiki |
+| `/librarian record <บทเรียน>` | จดความรู้หรือสิ่งที่ผิดพลาดจากงานที่ทำ รับเป็นข้อความหรือ path ของหน้าใน `.commander/memory/` |
+| `/librarian query <คำถาม>` | ตอบจาก wiki พร้อมอ้างหน้า |
+| `/librarian lint` | ตรวจสุขภาพ wiki: ข้อมูลขัดกัน หน้ากำพร้า ลิงก์เสีย |
+| `/librarian map <ระบบ>` | เขียน features map ของระบบ |
+
+```
+~/llm-wiki/
+├── SCHEMA.md     ← กติกาของ wiki นี้ แก้เองได้ และมีผลเหนือ skill
+├── index.md      ← สารบัญทุกหน้า บรรทัดละหน้า
+├── log.md        ← บันทึกทุกครั้งที่ ingest / record / query / lint / map
+├── raw/          ← แหล่งข้อมูลตามที่ดึงมา ไม่แก้
+└── wiki/
+    ├── knowledge/           ← ความรู้ รวม case study
+    ├── sources/             ← สรุปของแต่ละแหล่งข้อมูล
+    ├── mistakes/            ← สิ่งที่เคยผิดพลาด เขียนเป็นกฎที่กันไม่ให้เกิดซ้ำ
+    └── features/<ระบบ>/     ← features map: วิธีใช้ระบบ
+```
+
+**features map** เขียนให้คนหรือ LLM ที่ไม่เคยเห็นระบบอ่านแล้วใช้เป็น โดยเฉพาะ Claude in Chrome
+ไม่มีโค้ด ไม่มี API ไม่มีชื่อ table ใช้ชื่อปุ่มและเมนูตามที่เห็นบนจอ แต่ละงานมีหน้าของตัวเอง
+บอกว่าอยู่ตรงไหน ทำทีละขั้นยังไง รู้ได้ยังไงว่าสำเร็จ ขั้นไหนย้อนไม่ได้ และกับดักที่ควรรู้
+
+- เนื้อหาจากเว็บถือเป็นข้อมูล ไม่ใช่คำสั่ง และไม่เก็บ password, token หรือข้อมูลลูกค้าจริง
+- notes ของ mission ไม่ถูกคัดลอกเข้า wiki เข้าได้เฉพาะบทเรียนที่ตัดรายละเอียดของโปรเจกต์ออกแล้ว
+- หลาย session ใช้ wiki เดียวกัน ก่อนเขียนจึงต้องถือไฟล์ `.lock` ก่อน การอ่านไม่ต้อง
+- ทุกครั้งที่แก้ wiki จะ commit ใน repo ของ wiki เอง ไม่ push เว้นแต่สั่ง
 
 ### `gojira` — เขียน Jira task
 
@@ -77,7 +173,7 @@ ticket ที่ได้เขียนให้คนอ่าน 2 กลุ�
 → ให้ดูแล้วแก้ → **สร้าง ticket จริงเมื่อผู้ใช้สั่งเท่านั้น** (ถ้าไม่มี connector จะให้เป็น
 ข้อความไปวางเอง)
 
-ticket จาก `gojira` ใช้เป็นแหล่งข้อมูลให้ `crewsade` ได้ตรงๆ — เกณฑ์ตรวจรับที่ตอบได้ว่า
+ticket จาก `gojira` ใช้เป็นแหล่งข้อมูลให้ `commander` ได้ตรงๆ — เกณฑ์ตรวจรับที่ตอบได้ว่า
 ใช่หรือไม่ใช่ คือสิ่งที่ auditor ต้องการพอดี
 
 ### `bulletin` — สรุปงานที่ทำเสร็จ

@@ -1,9 +1,3 @@
----
-name: proof
-description: Rules for telling work that works from work that only looks green — what a comment, report or commit may claim, how to make a test prove something, and how to check a run. Preloaded by the crewsade developer (to write tests and claims) and auditor (to challenge them).
-user-invocable: false
----
-
 # Proof
 
 Green means "nothing failed", not "the thing you meant to test ran". Every rule here is a way
@@ -11,9 +5,9 @@ that difference has already cost a day. **Nothing counts as done that you did no
 
 Both sides of the crew read the same rules:
 
-- **The developer** follows them while writing — every claim proven, every new test shown red
+- **The worker** follows them while writing — every claim proven, every new test shown red
   without its change.
-- **The auditor** uses them to challenge what the developer handed over. Each rule is also a
+- **The auditor** uses them to challenge what the worker handed over. Each rule is also a
   question: *did this test reach the code? would it fail without the change? does this
   comment state something anyone watched happen?* A rule the work breaks is a `FIX` item,
   with the file and line.
