@@ -1,7 +1,7 @@
 ---
 name: librarian
-description: Keep and use the LLM Wiki — one folder of interlinked Markdown that the model writes and maintains itself, shared by every project. It holds knowledge ingested from websites and files, past mistakes written as the rules that prevent them, and a features map that explains in plain words how to use each system. Use it to ingest a URL or file, to record a lesson from finished work, to answer a question from what was filed, to check the wiki's health, to write or update a system's features map, and before operating a system in the browser (Claude in Chrome) to read how that system is used. Subcommands - init, ingest, record, query, lint, map.
-argument-hint: "init | ingest <url or path> | record <lesson or path> | query <question> | lint | map <system>"
+description: Keep and use the LLM Wiki — one folder of interlinked Markdown that the model writes and maintains itself, shared by every project. It holds knowledge ingested from websites and files, past mistakes written as the rules that prevent them, and a features map that explains in plain words how to use each system. Use it to ingest a URL or file, to record a lesson from finished work, to answer a question from what was filed, to check the wiki's health, to write or update a system's features map, before operating a system in the browser (Claude in Chrome) to read how that system is used, and to consult the wiki before any work done by any skill or tool — a code review (also /code-review), a ticket, a plan, a summary — so the work starts from the mistakes and knowledge filed there and its new lessons can be filed back. Subcommands - init, ingest, record, query, consult, lint, map.
+argument-hint: "init | ingest <url or path> | record <lesson or path> | query <question> | consult <task> | lint | map <system>"
 ---
 
 # Librarian
@@ -137,6 +137,7 @@ Read `$ARGUMENTS`:
 | `ingest <url or path>` | [ingest](#ingest) |
 | `record <lesson or path>` | [record](#record) |
 | `query <question>`, or a plain question | [query](#query) |
+| `consult <task>`, or before work that touches code, a system or a requirement | [consult](#consult) |
 | `lint` | [lint](#lint) |
 | `map <system>` | [the features map](#the-features-map) |
 
@@ -205,6 +206,44 @@ a `scope: general` page from a project's `.commander/memory/`. Nothing is saved 
    memory as if it were the wiki.
 4. An answer that took real synthesis — a comparison, a conclusion across several pages —
    is worth keeping: offer to file it as a knowledge page, and file it when the user agrees.
+
+## consult
+
+Bring what the wiki knows into a piece of work — a code review, a ticket, a plan, a
+summary, operating a system — whichever skill or tool does that work. `consult` only reads
+and hands over; **the work itself stays with the skill doing it**, run by that skill's own
+rules. Run it on `consult <task>`, or on your own before any work that touches code, a
+system, or a requirement.
+
+**Before the work**
+
+1. **Find the wiki** as in [where it lives](#where-it-lives). If there is none, say so and
+   go on without it — never run `init` for a consult.
+2. **Name the task in a line**: what is being done, on what system or code, in what domain
+   (money, time zones, auth, migrations, concurrency, permissions…).
+3. **Pick the pages.** Read `index.md`. Open the pages that bear on that line — judge by
+   what the work involves, not by file names:
+   - `mistakes/` whose mechanism could happen in this work
+   - `knowledge/` on the concepts, libraries and systems it touches
+   - `features/<system>/` when the work names a system's screens, buttons or steps
+4. **Hand over** a short brief for the skill doing the work, each item naming its page:
+   - **Rules to check** — from mistakes, as the checks themselves.
+   - **Facts** — exact figures, names and labels, copied verbatim.
+   - **Gaps** — what the work needs and the wiki does not say.
+   If nothing applied, say so in one line. Keep the brief short: it feeds the work, it does
+   not replace reading the pages when the work needs more.
+
+**While the work runs**, the skill doing it uses the brief its own way, and marks what came
+from the wiki with its page — `(wiki: mistakes/<page>.md)` — so the user can tell past
+lessons from new findings. A rule is a check, not a verdict: where the work has a good
+reason to differ, say so instead of applying it blindly.
+
+**After the work**
+
+5. **Offer to file.** For each new lesson that would hold in another project, offer to
+   [record](#record) it, one line each; for one that matches an existing page, offer to note
+   it was seen again; for a fact the wiki had wrong, say so and offer to fix the page. File
+   only what the user agrees to. Consulting itself writes nothing, so it needs no lock.
 
 ## lint
 
