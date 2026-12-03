@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Libre+Franklin:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f8;--panel:#ffffff;--ink:#17191c;--mute:#555b62;--line:#dde1e5;--pass:#0d7680;--fail:#990f3d;--idle:#8a9097;--warn:#8a5a00;--hi:rgba(13,118,128,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141618;--panel:#1e2124;--ink:#eceef0;--mute:#a9afb5;--line:#33383d;--pass:#4fb3bc;--fail:#ef6a8e;--idle:#6b7178;--warn:#e0b35a;--hi:rgba(79,179,188,.10)}}
+:root[data-theme="dark"]{--bg:#141618;--panel:#1e2124;--ink:#eceef0;--mute:#a9afb5;--line:#33383d;--pass:#4fb3bc;--fail:#ef6a8e;--idle:#6b7178;--warn:#e0b35a;--hi:rgba(79,179,188,.10)}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.band+.band{padding-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+h2{font-size:24px;margin:0 0 14px;line-height:1.3}
+h3{font-size:18px;margin:0 0 6px;line-height:1.35}
+p{margin:0 0 10px}
+.kicker{font-size:14px;color:var(--mute);margin-bottom:6px}
+.lede{color:var(--mute);max-width:72ch}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px}
+.fig{border-top:3px solid var(--ink);padding-top:6px}
+.fig b{display:block;font:800 clamp(34px,5vw,52px)/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.p{border-color:var(--pass)}.fig.p b{color:var(--pass)}
+.fig.f{border-color:var(--fail)}.fig.f b{color:var(--fail)}
+.fig.n{border-color:var(--idle)}.fig.n b{color:var(--idle)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:28px}
+.grp h4{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 6px;line-height:1.3;min-height:2.6em}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{flex:1 0 44px;max-width:72px;height:56px;display:flex;align-items:flex-end;padding:4px 6px;color:#fff;font:700 13px/1 "Libre Franklin",sans-serif;text-decoration:none;background:var(--pass);border-radius:2px}
+.cell.FAIL{background:var(--fail)}.cell.NOTRUN{background:var(--idle)}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.legend{font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 12px;background:var(--pass)}
+.legend i:first-child{margin-left:0}.legend i.FAIL{background:var(--fail)}.legend i.NOTRUN{background:var(--idle)}
+.find{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px 18px;border-radius:4px}
+.sev{display:inline-block;font-size:13px;font-weight:700;color:var(--fail);margin-bottom:4px}
+.sev.fixed{color:var(--pass)}
+.card dl{margin:8px 0 0;font-size:15px}
+.card dt{font-weight:700;margin-top:8px}
+.card dd{margin:0}
+a{color:inherit}
+code{font-size:.88em;overflow-wrap:anywhere;background:color-mix(in srgb,var(--line) 55%,transparent);padding:0 4px;border-radius:2px}
+.notes{columns:2;column-gap:32px;font-size:15px;padding-left:18px;margin:0}
+.notes li{break-inside:avoid;margin-bottom:8px}
+.area{margin-top:36px}.area:first-child{margin-top:0}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:20px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.case:target{background:var(--hi)}
+.case .id{font:800 15px "Libre Franklin",sans-serif;margin-right:8px}
+.tag{font-size:13px;font-weight:700;color:var(--pass);white-space:nowrap}
+.tag.FAIL{color:var(--fail)}.tag.NOTRUN{color:var(--idle)}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 2px}
+.small{font-size:15px}
+ol.steps{margin:2px 0 0;padding-left:0;list-style:none;font-size:15px}
+ol.steps li{display:flex;gap:8px;margin-bottom:2px}
+ol.steps button{flex:none;font:500 12px/1.9 "IBM Plex Sans Thai",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute);background:none;border:1px solid var(--line);border-radius:3px;padding:0 6px;cursor:pointer;height:fit-content;margin-top:2px}
+ol.steps button:hover,ol.steps button:focus-visible{border-color:var(--ink);color:var(--ink)}
+ol.steps .k{flex:none;width:16px;color:var(--pass);font-weight:700}
+ol.steps li.failed .k,ol.steps li.failed span.tx{color:var(--fail);font-weight:700}
+ol.steps li.running .k{color:var(--idle)}
+ul.obs{margin:2px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+ul.obs li{margin-bottom:3px;overflow-wrap:anywhere}
+.err{font-size:14px;color:var(--fail);overflow-wrap:anywhere;margin-top:8px}
+.novid{aspect-ratio:16/10;display:grid;place-items:center;background:var(--panel);border:1px dashed var(--line);color:var(--mute);border-radius:3px;font-size:14px}
+video{width:100%;aspect-ratio:16/10;background:#000;border-radius:3px;display:block}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.case{grid-template-columns:minmax(0,1fr)}.notes{columns:1}}
+@media(max-width:480px){.fig b{font-size:34px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<script type="application/json" id="data">__DATA__</script>
+<main id="app"></main>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent)
+const T = {
+  th: { PASS: 'ผ่าน', FAIL: 'ไม่ผ่าน', NOTRUN: 'ยังไม่ได้รัน', videos: 'วิดีโอ', findings: 'สิ่งที่พบ', cases: 'เคสทั้งหมด',
+    allPass: (n) => `ผ่านครบ ${n} เคส`, someFail: (f, n) => `ไม่ผ่าน ${f} จาก ${n} เคส`, partial: (p, n) => `รันแล้ว ${p} จาก ${n} เคส`,
+    legend: 'กดที่ช่องเพื่อไปดูเคสกับวิดีโอ', why: 'ทดสอบอะไร', pre: 'ข้อมูลตั้งต้น', steps: 'ขั้นตอนที่รันจริง', planned: 'ขั้นตอน (ตามแผน)',
+    expected: 'ผลที่คาดหวัง', observed: 'ที่เห็นระหว่างเทส', error: 'จุดที่ไม่ผ่าน', blocked: 'request ออกนอกเครื่องถูกบล็อก',
+    env: 'สภาพแวดล้อมและข้อจำกัด', fixed: 'แก้แล้ว', open: 'ยังไม่แก้', fSteps: 'ขั้นตอน', fObs: 'เกิดอะไร', fCause: 'สาเหตุ', fFix: 'แก้อย่างไร',
+    sev: { high: 'สูง', medium: 'ปานกลาง', low: 'ต่ำ' }, noVideo: 'ไม่มีวิดีโอ', seek: 'เลื่อนวิดีโอไปที่', ranAt: 'รันเมื่อ', limits: 'ข้อจำกัด' },
+  en: { PASS: 'Pass', FAIL: 'Fail', NOTRUN: 'Not run', videos: 'videos', findings: 'Findings', cases: 'All cases',
+    allPass: (n) => `All ${n} cases pass`, someFail: (f, n) => `${f} of ${n} cases fail`, partial: (p, n) => `${p} of ${n} cases run`,
+    legend: 'Click a cell to open its case and video', why: 'What it proves', pre: 'Starting data', steps: 'Steps as run', planned: 'Steps (planned)',
+    expected: 'Expected', observed: 'Observed', error: 'Failed at', blocked: 'external requests blocked',
+    env: 'Environment and limits', fixed: 'fixed', open: 'open', fSteps: 'Steps', fObs: 'What happened', fCause: 'Cause', fFix: 'Fix',
+    sev: { high: 'high', medium: 'medium', low: 'low' }, noVideo: 'No video', seek: 'Seek video to', ranAt: 'Run', limits: 'Limits' },
+}[D.lang] || {}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const slug = (id) => String(id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const short = (id) => String(id).replace(/^[A-Za-z]+-/, '')
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const byId = Object.fromEntries(D.cases.map((c) => [c.id, c]))
+const n = D.cases.length
+const pass = D.cases.filter((c) => c.status === 'PASS').length
+const fail = D.cases.filter((c) => c.status === 'FAIL').length
+const notrun = n - pass - fail
+const vids = D.cases.filter((c) => c.video).length
+const headline = D.headline || (fail ? T.someFail(fail, n) : notrun ? T.partial(pass + fail, n) : T.allPass(n))
+const started = D.cases.map((c) => c.startedAt).filter(Boolean).sort()
+const ranAt = started.length ? new Date(started[started.length - 1]).toLocaleString(D.lang === 'th' ? 'th-TH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+
+const fig = (v, label, cls = '') => `<div class="fig ${cls}"><b>${v}</b><span>${esc(label)}</span></div>`
+let h = `<section class="band"><div class="wrap"><div class="top"><div>
+  <p class="kicker">${esc(D.subject)}${ranAt ? ` · ${esc(T.ranAt)} ${esc(ranAt)}` : ''}</p>
+  <h1>${esc(headline)}</h1>${D.summary ? `<p class="lede">${esc(D.summary)}</p>` : ''}</div>
+  <div class="figs">${fig(pass, T.PASS, 'p')}${fail ? fig(fail, T.FAIL, 'f') : ''}${notrun ? fig(notrun, T.NOTRUN, 'n') : ''}${fig(vids, T.videos)}${D.findings.length ? fig(D.findings.length, T.findings) : ''}</div></div>
+  <div class="strip">${D.areas.map((a) => `<div class="grp"><h4>${esc(a.name)}</h4><div class="cells">${a.ids.map((id) => `<a class="cell ${byId[id].status}" href="#${slug(id)}" aria-label="${esc(id)} ${esc(T[byId[id].status])}">${esc(short(id))}</a>`).join('')}</div></div>`).join('')}</div>
+  <p class="legend"><i></i>${esc(T.PASS)}${fail ? `<i class="FAIL"></i>${esc(T.FAIL)}` : ''}${notrun ? `<i class="NOTRUN"></i>${esc(T.NOTRUN)}` : ''} · ${esc(T.legend)}</p>
+</div></section>`
+
+if (D.findings.length) {
+  h += `<section class="band"><div class="wrap"><h2>${esc(T.findings)}</h2><div class="find">${D.findings.map((f) => {
+    const fixed = f.status === 'fixed'
+    const cs = f.case && byId[f.case] ? ` · <a href="#${slug(f.case)}">${esc(f.case)}</a>` : f.case ? ` · ${esc(f.case)}` : ''
+    const row = (k, v) => (v ? `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>` : '')
+    return `<div class="card"><span class="sev${fixed ? ' fixed' : ''}">${esc(f.id)} · ${esc(T.sev[f.severity] || f.severity || '')} · ${esc(fixed ? T.fixed : T.open)}${cs}</span><h3>${esc(f.title)}</h3><dl>${row(T.fSteps, f.steps)}${row(T.fObs, f.observed)}${row(T.fCause, f.cause)}${row(T.fFix, f.fix)}</dl></div>`
+  }).join('')}</div></div></section>`
+}
+
+const caseHtml = (c) => {
+  const runSteps = c.steps.length
+    ? `<p class="lbl">${esc(T.steps)}</p><ol class="steps">${c.steps.map((s) => `<li class="${esc(s.status)}"><button type="button" data-t="${s.t}" aria-label="${esc(T.seek)} ${mmss(s.t)}"${c.video ? '' : ' disabled'}>${mmss(s.t)}</button><span class="k">${s.status === 'failed' ? '✕' : s.kind === 'check' ? '✓' : '·'}</span><span class="tx">${esc(s.text)}</span></li>`).join('')}</ol>`
+    : c.plannedSteps.length ? `<p class="lbl">${esc(T.planned)}</p><ol class="small" style="margin:2px 0 0;padding-left:20px">${c.plannedSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''
+  const failedAt = c.steps.find((s) => s.status === 'failed')
+  const media = c.video
+    ? `<video controls preload="metadata" playsinline>${c.mp4 ? `<source src="${esc(c.mp4)}" type="video/mp4">` : ''}<source src="${esc(c.video)}" type="video/webm"></video>`
+    : `<div class="novid">${esc(T.noVideo)}</div>`
+  return `<article class="case" id="${slug(c.id)}"><div>
+    <p><span class="id">${esc(c.id)}</span><span class="tag ${c.status}">${esc(T[c.status])}</span></p>
+    <h3>${esc(c.title)}</h3>
+    ${c.why ? `<p class="lbl">${esc(T.why)}</p><p class="small">${esc(c.why)}</p>` : ''}
+    ${c.pre ? `<p class="lbl">${esc(T.pre)}</p><p class="small">${esc(c.pre)}</p>` : ''}
+    ${runSteps}
+    ${c.expected ? `<p class="lbl">${esc(T.expected)}</p><p class="small">${esc(c.expected)}</p>` : ''}
+    ${c.notes.length ? `<p class="lbl">${esc(T.observed)}</p><ul class="obs">${c.notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${c.status === 'FAIL' ? `<p class="err"><b>${esc(T.error)}${failedAt ? ': ' + esc(failedAt.text) : ''}</b><br>${esc(c.error)}</p>` : ''}
+    ${c.blocked.length ? `<p class="lbl">${esc(T.blocked)}: ${c.blocked.length}</p><ul class="obs">${c.blocked.slice(0, 5).map((u) => `<li><code>${esc(u.slice(0, 120))}</code></li>`).join('')}</ul>` : ''}
+  </div><div>${media}</div></article>`
+}
+h += `<section class="band"><div class="wrap"><h2>${esc(T.cases)}</h2>${D.areas.map((a) => `<div class="area"><h3>${esc(a.name)}</h3>${a.ids.map((id) => caseHtml(byId[id])).join('')}</div>`).join('')}</div></section>`
+
+if (D.environment.length || D.limitations.length) {
+  h += `<section class="band"><div class="wrap"><h2>${esc(T.env)}</h2><ul class="notes">${D.environment.map((x) => `<li>${esc(x)}</li>`).join('')}${D.limitations.map((x) => `<li><b>${esc(T.limits)}:</b> ${esc(x)}</li>`).join('')}</ul></div></section>`
+}
+document.getElementById('app').innerHTML = h
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('ol.steps button[data-t]')
+  if (!b) return
+  const v = b.closest('.case').querySelector('video')
+  if (!v) return
+  const go = () => { v.currentTime = Math.max(0, Number(b.dataset.t) - 0.3); v.play().catch(() => {}) }
+  if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); v.load() }
+  v.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+})
+})()
+</script>
+</body>
+</html>
